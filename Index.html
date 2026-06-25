@@ -1,0 +1,277 @@
+
+
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GVT Beach Manager Pro</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+body { background: #f0f4f8; color: #333; padding-bottom: 40px; }
+header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px; text-align: center; position: relative; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+h1 { font-size: 20px; font-weight: 600; margin-bottom: 5px; }
+.subtitle { font-size: 12px; opacity: 0.8; }
+.header-buttons { position: absolute; right: 10px; top: 12px; display: flex; gap: 8px; }
+.btn-round { background: rgba(255,255,255,0.2); border: none; width: 36px; height: 36px; border-radius: 50%; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.btn-round:active { background: rgba(255,255,255,0.4); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 15px; }
+.stat-card { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid #2a5298; }
+.stat-card.revenue { border-left-color: #2ecc71; }
+.stat-card.occupied { border-left-color: #e67e22; }
+.stat-title { font-size: 12px; color: #7f8c8d; text-transform: uppercase; margin-bottom: 5px; }
+.stat-value { font-size: 22px; font-weight: bold; color: #2c3e50; }
+
+.controls { padding: 0 15px 15px 15px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.btn-price { border: none; padding: 10px 15px; border-radius: 20px; color: white; font-weight: 600; font-size: 13px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.btn-price:active { transform: scale(0.95); }
+.p1 { background: #9b59b6; } .p2 { background: #e91e63; } .p3 { background: #f1c40f; color: #333; } .p4 { background: #3498db; } .p5 { background: #e74c3c; } .p6 { background: #7f8c8d; }
+.btn-price.selected { outline: 3px solid #2c3e50; transform: scale(1.05); }
+
+.beach-map { background: #e0f2f1; padding: 20px; margin: 0 15px; border-radius: 15px; box-shadow: inset 0 0 10px rgba(0,0,0,0.05); overflow-x: auto; display: flex; flex-direction: column; gap: 15px; align-items: center; }
+.beach-row { display: flex; gap: 8px; justify-content: center; align-items: center; width: 100%; }
+.row-label { font-weight: bold; width: 25px; color: #00796b; font-size: 14px; text-align: center; }
+.umbrella-set { width: 45px; height: 45px; background: #fff; border: 2px solid #009688; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 3px rgba(0,0,0,0.1); }
+.umbrella-set.active { background: #ff7675; border-color: #d63031; color: white; }
+
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+.modal-content { background: white; padding: 20px; border-radius: 15px; width: 100%; max-width: 400px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+.modal h3 { margin-bottom: 15px; font-size: 18px; color: #2a5298; }
+.modal input, .modal select { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
+.modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-action { padding: 10px 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; }
+.btn-confirm { background: #2ecc71; color: white; }
+.btn-cancel { background: #95a5a6; color: white; }
+
+.voice-bar { background: #2c3e50; color: #fff; padding: 10px; margin: 10px 15px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1 id="title-text">BEACH MANAGER GVT</h1>
+<div class="subtitle" id="subtitle-text">Режим на работа: Активен</div>
+<div class="header-buttons">
+<button class="btn-round" onclick="toggleLang()">🌐</button>
+<button class="btn-round" onclick="openAdmin()">⚙️</button>
+</div>
+</header>
+
+<div class="voice-bar">
+<div style="display:flex; align-items:center; gap:8px;">
+<div style="width:8px; height:8px; background:#2ecc71; border-radius:50%;"></div>
+<span id="mic-text">Гласов контрол: Готов</span>
+</div>
+<span style="opacity:0.6; font-size:11px;" id="mic-help">Кажи номер (напр. "3-5")</span>
+</div>
+
+<div class="stats-grid">
+<div class="stat-card revenue">
+<div class="stat-title" id="stat-rev-title">Дневен Оборот</div>
+<div class="stat-value" id="stat-revenue">0.00 €</div>
+</div>
+<div class="stat-card occupied">
+<div class="stat-title" id="stat-occ-title">Заети Обекти</div>
+<div class="stat-value" id="stat-occupied">0 / 56</div>
+</div>
+</div>
+
+<div class="controls" id="price-controls">
+<button class="btn-price p1" id="btn-p1" onclick="setSelectedType('s1', 3.50, this)">1 Шезлонг (3.50€)</button>
+<button class="btn-price p2" id="btn-p2" onclick="setSelectedType('u1', 3.00, this)">Чадър (3.00€)</button>
+<button class="btn-price p3 selected" id="btn-p3" onclick="setSelectedType('su', 6.50, this)">1 Шезлонг+Чадър (6.50€)</button>
+<button class="btn-price p4" id="btn-p4" onclick="setSelectedType('s2', 7.00, this)">2 Шезлонга (7.00€)</button>
+<button class="btn-price p5" id="btn-p5" onclick="setSelectedType('full', 10.00, this)">Пълен комплект (10.00€)</button>
+<button class="btn-price p6" id="btn-p6" onclick="setSelectedType('free', 0.00, this)">Служебно (0.00€)</button>
+</div>
+
+<div class="beach-map" id="beach-map"></div>
+
+<div class="modal" id="action-modal">
+<div class="modal-content">
+<h3 id="modal-title">Маркиране на обект</h3>
+<p id="modal-info" style="margin-bottom:15px; font-weight:bold; font-size:16px; color:#2a5298;"></p>
+<div class="modal-btns">
+<button class="btn-action btn-cancel" onclick="closeModal()" id="btn-close-txt">Отказ</button>
+<button class="btn-action btn-confirm" onclick="confirmMark()" id="btn-save-txt">Маркирай</button>
+</div>
+</div>
+</div>
+
+<div class="modal" id="password-modal">
+<div class="modal-content">
+<h3 id="pwd-title">Вход в Админ Панел</h3>
+<input type="password" id="admin-password" placeholder="Въведи парола">
+<div class="modal-btns">
+<button class="btn-action btn-cancel" onclick="closePasswordModal()">Отказ</button>
+<button class="btn-action btn-confirm" onclick="checkPassword()">Влез</button>
+</div>
+</div>
+</div>
+
+<div class="modal" id="admin-modal">
+<div class="modal-content">
+<h3>Административен Панел</h3>
+<button class="btn-action btn-cancel" onclick="resetAllData()" style="background:#e74c3c; width:100%; margin-bottom:20px; padding:12px;">НУЛИРАЙ ВСИЧКИ ДАННИ И ОБОРОТИ</button>
+<div class="modal-btns">
+<button class="btn-action btn-cancel" onclick="closeAdminModal()">Затвори</button>
+</div>
+</div>
+</div>
+
+<script>
+let currentLang = 'bg';
+let selectedType = 'su';
+let selectedPrice = 6.50;
+let targetSetId = null;
+
+// Твоята схема по редове: А=8, B=8, C=10, D=10, E=10, F=10, G=10
+const rowConfig = [8, 8, 10, 10, 10, 10, 10];
+let beachData = {};
+
+function init() {
+const savedData = localStorage.getItem('gvt_beach_data');
+if (savedData) {
+beachData = JSON.parse(savedData);
+}
+renderBeach();
+calculateStats();
+}
+
+function renderBeach() {
+const mapContainer = document.getElementById('beach-map');
+mapContainer.innerHTML = '';
+
+rowConfig.forEach((count, index) => {
+const rowNum = index + 1;
+const rowLetter = String.fromCharCode(64 + rowNum); // A, B, C...
+
+const rowDiv = document.createElement('div');
+rowDiv.className = 'beach-row';
+
+const label = document.createElement('div');
+label.className = 'row-label';
+label.innerText = rowLetter;
+rowDiv.appendChild(label);
+
+for (let i = 1; i <= count; i++) {
+const setId = ${rowLetter}${i};
+const setDiv = document.createElement('div');
+setDiv.className = 'umbrella-set';
+setDiv.id = set-${setId}; setDiv.innerHTML =<span>${setId}&lt;/span>;
+
+if (beachData[setId]) {
+setDiv.className = 'umbrella-set active';
+}
+
+setDiv.onclick = () => handleSetClick(setId);
+rowDiv.appendChild(setDiv);
+}
+mapContainer.appendChild(rowDiv);
+});
+}
+
+function handleSetClick(setId) {
+targetSetId = setId;
+if (beachData[setId]) {
+const text = currentLang === 'bg' ? Освобождаване на обект ${setId}?:Clear object ${setId}?;
+if (confirm(text)) {
+delete beachData[setId];
+saveAndRefresh();
+}
+} else {
+const infoText = currentLang === 'bg' ? Маркиране на ${setId} за ${selectedPrice.toFixed(2)}€ : Mark ${setId} for ${selectedPrice.toFixed(2)}€;
+document.getElementById('modal-info').innerText = infoText;
+document.getElementById('action-modal').style.display = 'flex';
+}
+}
+
+function setSelectedType(type, price, btnElement) {
+selectedType = type;
+selectedPrice = price;
+document.querySelectorAll('.btn-price').forEach(b => b.classList.remove('selected'));
+btnElement.classList.add('selected');
+}
+
+function confirmMark() {
+beachData[targetSetId] = { type: selectedType, price: selectedPrice };
+closeModal();
+saveAndRefresh();
+}
+
+function saveAndRefresh() {
+localStorage.setItem('gvt_beach_data', JSON.stringify(beachData));
+renderBeach();
+calculateStats();
+}
+
+function calculateStats() {
+let revenue = 0;
+let occupiedCount = 0;
+let totalCount = 0;
+rowConfig.forEach(c => totalCount += c);
+
+for (let key in beachData) {
+revenue += beachData[key].price;
+occupiedCount++;
+}
+
+document.getElementById('stat-revenue').innerText = ${revenue.toFixed(2)} €; document.getElementById('stat-occupied').innerText = ``${occupiedCount} / ${totalCount};
+}
+
+function closeModal() { document.getElementById('action-modal').style.display = 'none'; }
+function openAdmin() { document.getElementById('password-modal').style.display = 'flex'; document.getElementById('admin-password').value = ''; }
+function closePasswordModal() { document.getElementById('password-modal').style.display = 'none'; }
+function closeAdminModal() { document.getElementById('admin-modal').style.display = 'none'; }
+
+function checkPassword() {
+const pass = document.getElementById('admin-password').value;
+if (pass === 'admin1234') {
+closePasswordModal();
+document.getElementById('admin-modal').style.display = 'flex';
+} else {
+alert(currentLang === 'bg' ? 'Грешна парола!' : 'Wrong password!');
+}
+}
+
+function resetAllData() {
+const text = currentLang === 'bg' ? 'Сигурни ли сте, че искате изцяло да нулирате оборота?' : 'Are you sure you want to reset all data?';
+if (confirm(text)) {
+beachData = {};
+saveAndRefresh();
+closeAdminModal();
+}
+}
+
+function toggleLang() {
+currentLang = currentLang === 'bg' ? 'en' : 'bg';
+if (currentLang === 'en') {
+document.getElementById('subtitle-text').innerText = "Status: Active";
+document.getElementById('mic-text').innerText = "Voice Control: Ready";
+document.getElementById('mic-help').innerText = 'Say number (e.g. "3-5")';
+document.getElementById('stat-rev-title').innerText = "Daily Revenue";
+document.getElementById('stat-occ-title').innerText = "Occupied";
+document.getElementById('modal-title').innerText = "Mark Object";
+document.getElementById('btn-close-txt').innerText = "Cancel";
+document.getElementById('btn-save-txt').innerText = "Confirm";
+document.getElementById('pwd-title').innerText = "Admin Login";
+} else {
+document.getElementById('subtitle-text').innerText = "Режим на работа: Активен";
+document.getElementById('mic-text').innerText = "Гласов контрол: Готов";
+document.getElementById('mic-help').innerText = 'Кажи номер (напр. "3-5")';
+document.getElementById('stat-rev-title').innerText = "Дневен Оборот";
+document.getElementById('stat-occ-title').innerText = "Заети Обекти";
+document.getElementById('modal-title').innerText = "Маркиране на обект";
+document.getElementById('btn-close-txt').innerText = "Отказ";
+document.getElementById('btn-save-txt').innerText = "Маркирай";
+document.getElementById('pwd-title').innerText = "Вход в Админ Панел";
+}
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
+
